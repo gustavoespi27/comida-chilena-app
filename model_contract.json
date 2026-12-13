@@ -19,5 +19,10 @@
     "mote_con_huesillo",
     "pastel_de_choclo",
     "sopaipilla"
-  ]
+  ],
+  "salidas": {
+    "probabilidades": "[lote, 8] softmax, en el orden de 'clases'",
+    "caracteristicas": "[lote, 1280] salida del GlobalAveragePooling (para detectar fotos ajenas)",
+    "logits": "[lote, 8] antes del softmax"
+  }
 }
