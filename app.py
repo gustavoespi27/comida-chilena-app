@@ -6,8 +6,19 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
-from clasificador import CONFIANZA_MINIMA, BASE_DIR, Clasificador
+from clasificador import (BASE_DIR, CONFIANZA_MINIMA, CONFIANZA_RESCATE, SIMILITUD_RESCATE,
+                          Clasificador)
 from platos import PLATOS
+
+try:  # Fotos HEIC/HEIF de iPhone
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
+# Cualquier formato que Pillow sepa abrir (JFIF es JPG con otra extensión).
+FORMATOS = ["jpg", "jpeg", "jfif", "jpe", "pjpeg", "pjp", "png", "webp", "bmp",
+            "gif", "tif", "tiff", "heic", "heif"]
 
 st.set_page_config(page_title="Pebre · catador de comida chilena", page_icon="🌶️",
                    layout="wide", initial_sidebar_state="auto")
@@ -174,14 +185,14 @@ origen = st.segmented_control("¿De dónde viene la foto?",
                               default="📁 Subir foto")
 imagen = None
 if origen == "📁 Subir foto":
-    archivo = st.file_uploader("Foto PNG o JPG", type=["png", "jpg", "jpeg"],
+    archivo = st.file_uploader("Foto del plato (JPG, PNG, JFIF, WEBP, HEIC…)", type=FORMATOS,
                                help="En el celular, este botón también deja sacar la foto con la cámara trasera.")
     if archivo is not None:
         try:
             imagen = Image.open(archivo)
             imagen.load()
         except (UnidentifiedImageError, OSError, ValueError):
-            st.error("Eso no es una imagen que pueda abrir. Prueba con un JPG o PNG.")
+            st.error("Eso no es una imagen que pueda abrir. Prueba con un JPG, PNG o WEBP.")
 elif origen == "📷 Cámara":
     foto = st.camera_input("Saca una foto al plato")
     if foto is not None:
@@ -230,7 +241,10 @@ EXPLICACION = (
     "como un kNN con k = 1). Si ni la más parecida se acerca, la foto no es de mi dataset.\n\n"
     f"Los límites salen de las 214 fotos de validación: el {modelo.ood['cobertura_validacion']:.0%} "
     f"de ellas supera el {modelo.sim_rechazo:.0%} de parecido, y el "
-    f"{modelo.ood['cobertura_segura']:.0%} supera el {modelo.sim_segura:.0%}.")
+    f"{modelo.ood['cobertura_segura']:.0%} supera el {modelo.sim_segura:.0%}. "
+    f"Si una foto queda bajo el límite pero estoy al menos {CONFIANZA_RESCATE:.0%} seguro y la foto "
+    f"más parecida es del mismo plato (con al menos {SIMILITUD_RESCATE:.0%} de parecido), "
+    "la doy como dudosa en vez de descartarla: así no rechazo platos caseros reales.")
 
 if resultado.estado == "ajena":
     # Sin pistas de plato: si no la conoce, no sugiere ninguno.
