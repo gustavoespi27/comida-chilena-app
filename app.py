@@ -70,13 +70,18 @@ h1, h2, h3, .pebre-titulo { font-family: 'Fraunces', Georgia, serif !important; 
 """)
 
 
+# Subir VERSION_MODELO cada vez que cambie clasificador.py: invalida la caché de Streamlit,
+# que si no sigue usando el objeto creado con el código anterior.
+VERSION_MODELO = 3
+
+
 @st.cache_resource
-def cargar_clasificador():
+def cargar_clasificador(version):
     return Clasificador()
 
 
 try:
-    modelo = cargar_clasificador()
+    modelo = cargar_clasificador(VERSION_MODELO)
 except Exception as exc:
     st.error(f"No se pudo cargar el modelo o sus archivos: {exc}")
     st.stop()
@@ -144,7 +149,9 @@ def medidor(r):
     <div class="medidor-leyenda"><span>❌ no la conozco (bajo {modelo.sim_rechazo:.0%})</span>
       <span>🤔 dudo</span><span>✅ la conozco (sobre {modelo.sim_segura:.0%})</span></div>
     """)
-    if r.rescatada:
+    # Se calcula aquí (no con r.rescatada) para no depender de la versión cacheada del clasificador.
+    rescatada = r.estado != "ajena" and r.similitud < modelo.sim_rechazo
+    if rescatada:
         st.caption(f"🟨 Zona rayada ({SIMILITUD_RESCATE:.0%} a {modelo.sim_rechazo:.0%}): por parecido "
                    f"la descartaría, pero estoy {r.confianza:.0%} seguro y la foto más parecida "
                    f"también es {ficha(r.indice)['nombre'].lower()}, así que la doy como dudosa.")
