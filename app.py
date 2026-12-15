@@ -121,23 +121,33 @@ def barras(probabilidades, cuantas=3):
     st.html(filas)
 
 
-def medidor(similitud):
+def medidor(r):
     # La escala parte en 40 %: bajo eso casi nada se parece y la zona de duda se vería muy angosta.
     minimo = 0.40
 
     def pos(s):
         return min(max((s - minimo) / (1 - minimo), 0), 1) * 100
 
-    rechazo, segura, valor = pos(modelo.sim_rechazo), pos(modelo.sim_segura), pos(similitud)
+    rescate, rechazo = pos(SIMILITUD_RESCATE), pos(modelo.sim_rechazo)
+    segura, valor = pos(modelo.sim_segura), pos(r.similitud)
+    # Zona de rescate (60 % al umbral de rechazo): rayada, porque ahí la foto solo se acepta
+    # como dudosa si el modelo está muy seguro y la foto más parecida es del mismo plato.
     st.html(f"""
     <div class="medidor" style="background: linear-gradient(90deg,
         #F4B6B6 0%, #F4B6B6 {rechazo:.1f}%, #FFE19A {rechazo:.1f}%, #FFE19A {segura:.1f}%,
         #B9DFB0 {segura:.1f}%, #B9DFB0 100%);">
+      <span style="position:absolute; top:0; bottom:0; left:{rescate:.1f}%;
+        width:{rechazo - rescate:.1f}%; background: repeating-linear-gradient(45deg,
+        #FFE19A 0 6px, #F4B6B6 6px 12px);"></span>
       <span class="marca" style="left: calc({valor:.1f}% - 2px)"></span>
     </div>
     <div class="medidor-leyenda"><span>❌ no la conozco (bajo {modelo.sim_rechazo:.0%})</span>
       <span>🤔 dudo</span><span>✅ la conozco (sobre {modelo.sim_segura:.0%})</span></div>
     """)
+    if r.rescatada:
+        st.caption(f"🟨 Zona rayada ({SIMILITUD_RESCATE:.0%} a {modelo.sim_rechazo:.0%}): por parecido "
+                   f"la descartaría, pero estoy {r.confianza:.0%} seguro y la foto más parecida "
+                   f"también es {ficha(r.indice)['nombre'].lower()}, así que la doy como dudosa.")
 
 
 def veredicto(r):
@@ -229,7 +239,7 @@ with col_resultado:
         st.caption(f"**{p['nombre']}:** {p['descripcion']} {p['dato']}")
 
     st.markdown("**¿Se parece a lo que conozco?**")
-    medidor(resultado.similitud)
+    medidor(resultado)
     st.caption(f"Parecido con la foto de entrenamiento más cercana: {resultado.similitud:.0%}.")
 
 EXPLICACION = (

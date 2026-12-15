@@ -30,6 +30,7 @@ class Resultado:
     similitud: float         # coseno con la foto de entrenamiento más parecida (0 a 1)
     vecino: str              # "clase/archivo.jpg" de esa foto
     clase_vecino: int
+    rescatada: bool = False  # bajo el umbral de rechazo, pero salvada por la regla de rescate
 
 
 class Clasificador:
@@ -88,5 +89,6 @@ class Clasificador:
             estado = "dudosa"
         else:
             estado = "segura"
+        rescatada = similitud < self.sim_rechazo and rescatable
         return Resultado(estado, indice, confianza, probs, similitud,
-                         self.archivos[j], clase_vecino)
+                         self.archivos[j], clase_vecino, rescatada)
