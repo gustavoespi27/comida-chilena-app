@@ -135,15 +135,13 @@ def medidor(r):
 
     rescate, rechazo = pos(SIMILITUD_RESCATE), pos(modelo.sim_rechazo)
     segura, valor = pos(modelo.sim_segura), pos(r.similitud)
-    # Zona de rescate (60 % al umbral de rechazo): rayada, porque ahí la foto solo se acepta
-    # como dudosa si el modelo está muy seguro y la foto más parecida es del mismo plato.
+    # Zona de rescate (60 % al umbral de rechazo), en naranja suave dentro del mismo degradado:
+    # ahí la foto solo se acepta como dudosa si el modelo está muy seguro y la foto más
+    # parecida es del mismo plato.
     st.html(f"""
     <div class="medidor" style="background: linear-gradient(90deg,
-        #F4B6B6 0%, #F4B6B6 {rechazo:.1f}%, #FFE19A {rechazo:.1f}%, #FFE19A {segura:.1f}%,
-        #B9DFB0 {segura:.1f}%, #B9DFB0 100%);">
-      <span style="position:absolute; top:0; bottom:0; left:{rescate:.1f}%;
-        width:{rechazo - rescate:.1f}%; background: repeating-linear-gradient(45deg,
-        #FFE19A 0 6px, #F4B6B6 6px 12px);"></span>
+        #F4B6B6 0%, #F4B6B6 {rescate:.1f}%, #F8CC9C {rescate:.1f}%, #F8CC9C {rechazo:.1f}%,
+        #FFE19A {rechazo:.1f}%, #FFE19A {segura:.1f}%, #B9DFB0 {segura:.1f}%, #B9DFB0 100%);">
       <span class="marca" style="left: calc({valor:.1f}% - 2px)"></span>
     </div>
     <div class="medidor-leyenda"><span>❌ no la conozco (bajo {modelo.sim_rechazo:.0%})</span>
@@ -152,7 +150,7 @@ def medidor(r):
     # Se calcula aquí (no con r.rescatada) para no depender de la versión cacheada del clasificador.
     rescatada = r.estado != "ajena" and r.similitud < modelo.sim_rechazo
     if rescatada:
-        st.caption(f"🟨 Zona rayada ({SIMILITUD_RESCATE:.0%} a {modelo.sim_rechazo:.0%}): por parecido "
+        st.caption(f"🟧 Zona naranja ({SIMILITUD_RESCATE:.0%} a {modelo.sim_rechazo:.0%}): por parecido "
                    f"la descartaría, pero estoy {r.confianza:.0%} seguro y la foto más parecida "
                    f"también es {ficha(r.indice)['nombre'].lower()}, así que la doy como dudosa.")
 
