@@ -1,4 +1,5 @@
 """Pantalla de Pebre (Streamlit). Solo muestra lo que responde pebre.servicio."""
+import hashlib
 import os
 from html import escape
 from pathlib import Path
@@ -70,6 +71,14 @@ def cargar(_huella):
     return Pebre(opiniones=Opiniones(os.environ.get("PEBRE_OPINIONES", BASE / "datos" / "opiniones.db")))
 
 
+def identificar(foto, idioma, version, contenido):
+    """Guarda la última respuesta de esta visita: elegir una variante u opinar no obliga a mirar la foto otra vez."""
+    clave = (foto, idioma, version)
+    if st.session_state.get("respuesta", (None,))[0] != clave:
+        st.session_state["respuesta"] = (clave, pebre.identificar(contenido, idioma))
+    return st.session_state["respuesta"][1]
+
+
 try:
     pebre = cargar(huella())
 except Exception as exc:
@@ -128,14 +137,14 @@ def barras(candidatos):
         f'<span class="val">{c["probabilidad"]:.0%}</span></div>' for c in candidatos))
 
 
-def opinar(r):
+def opinar(r, elegido):
     """Pregunta si acertó. Solo se guarda la respuesta, nunca la foto."""
     st.markdown(t("**¿Acerté?**", "**Did I get it right?**", "**Acertei?**"))
     ids = sorted(pebre.catalogo.platos, key=lambda c: pebre.catalogo.platos[c].nombre)
     sugerido = r["plato"] and r["plato"]["id"]
     with st.form("opinion", border=False):
         correcto = st.selectbox(
-            t("El plato era", "The dish was", "O prato era"), [NINGUNO, *ids], index=ids.index(sugerido) + 1 if sugerido else 0,
+            t("El plato era", "The dish was", "O prato era"), [NINGUNO, *ids], index=ids.index(elegido) + 1 if elegido else 0,
             format_func=lambda c: t("Ninguno de tu carta", "None on your menu", "Nenhum do seu cardápio") if c == NINGUNO else pebre.catalogo.platos[c].nombre)
         if st.form_submit_button(t("Enviar", "Send", "Enviar")):
             pebre.opinar(r["estado"], sugerido, correcto)
@@ -222,8 +231,9 @@ if contenido is None:
         lista([pebre.plato(p["id"], idioma) for p in carta[seccion]["platos"]])
     st.stop()
 
+huella_foto = hashlib.sha256(contenido).hexdigest()[:16]
 try:
-    r = pebre.identificar(contenido, idioma)
+    r = identificar(huella_foto, idioma, pebre.motor.version, contenido)
 except ImagenInvalida as e:
     st.error(error(e.codigo, idioma))
     st.stop()
@@ -239,13 +249,18 @@ with col_resultado:
         st.markdown(f"💡 {consejo}")
     if r["plato"]:
         if r["ojo_con"]:
-            st.warning(t("Como no estoy seguro del plato, ojo: también podría llevar ",
-                         "Since I'm not sure about the dish, note that it could also contain ", "Como não tenho certeza do prato, atenção: também pode levar ") + nombres(r["ojo_con"]) + ".")
-        ficha(r["plato"], titulo=r["estado"] != "segura")
+            st.warning(r["aviso_ojo"])
+        elegido = r["plato"]["id"]
+        if r["opciones"]:  # la foto no siempre alcanza para saber la variante: la persona la puede elegir
+            opciones = {o["id"]: f"{o['emoji']} {o['nombre']}" for o in r["opciones"]}
+            elegido = st.selectbox(t("¿Sabes cuál es? Elígelo y te muestro su ficha", "Do you know which one it is? Pick it to see its details",
+                                     "Você sabe qual é? Escolha para ver a ficha"), list(opciones), format_func=opciones.get,
+                                   key=f"variante-{huella_foto}")
+        ficha(pebre.plato(elegido, idioma), titulo=r["estado"] != "segura" or elegido != r["plato"]["id"])
         st.caption(r["plato"]["aviso"])
         st.markdown(t("**Lo que creo, en probabilidades**", "**How sure I am**", "**Minhas probabilidades**"))
         barras(r["candidatos"])
-    opinar(r)
+    opinar(r, elegido if r["plato"] else None)
 
 if idioma != "es":  # la explicación técnica está solo en español
     st.stop()

@@ -27,6 +27,7 @@ class Plato:
     lugar: str
     dato: str = ""
     frases: tuple = ()
+    variante_de: str = ""  # id del plato base: la empanada de queso es una variante de la empanada
 
     @property
     def ingredientes(self):
@@ -42,6 +43,7 @@ class Familia:
     nombre: dict
     pista: dict
     platos: tuple
+    por_dentro: bool = False  # solo se distinguen si se ve el relleno
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,12 @@ class Catalogo:
 
     def __post_init__(self):
         object.__setattr__(self, "por_foto", tuple(c for c, p in self.platos.items() if p.por_foto))
+
+    def variantes(self, plato):
+        """El plato base y todas sus variantes, incluido el mismo plato. Vacío si no tiene."""
+        base = self.platos[plato].variante_de or plato
+        grupo = (base, *(c for c, p in self.platos.items() if p.variante_de == base))
+        return grupo if len(grupo) > 1 else ()
 
 
 def cargar(ruta=RUTA):
@@ -91,6 +99,8 @@ def revisar(c):
             e.append(f"{p.id}: rango de calorías inválido")
         if p.por_foto and not p.frases:
             e.append(f"{p.id}: falta una frase para cuando se reconoce por foto")
+        if p.variante_de and (p.variante_de not in c.platos or c.platos[p.variante_de].variante_de):
+            e.append(f"{p.id}: 'variante_de' tiene que ser un plato base que exista ({p.variante_de})")
     for grupo in (c.categorias, c.porciones, c.ingredientes, c.zonas, c.lugares, *({"nombre": f.nombre, "pista": f.pista} for f in c.familias.values())):
         e += [f"{k}: falta la traducción a {i}" for k, textos in grupo.items() for i in IDIOMAS if not textos.get(i)]
     nombres = [p.nombre for p in c.platos.values()]

@@ -40,6 +40,14 @@ AVISO = ("Las calorías son estimaciones y los ingredientes, los de la receta tr
          "If you have allergies, always ask the restaurant.",
          "As calorias são estimativas e os ingredientes, os da receita tradicional. "
          "Se você tem alergias, pergunte sempre no restaurante.")
+OJO = {
+    "duda": ("Como no estoy seguro del plato, ojo: también podría llevar ",
+             "Since I'm not sure about the dish, note that it could also contain ",
+             "Como não tenho certeza do prato, atenção: também pode levar "),
+    "relleno": ("El relleno cambia según el local. Pregunta antes de comer, porque también podría llevar ",
+                "Fillings vary from place to place. Ask before eating, because it could also contain ",
+                "O recheio muda de um lugar para outro. Pergunte antes de comer, porque também pode levar "),
+}
 MAYORES = ("Contiene alcohol: solo para mayores de 18 años.", "Contains alcohol: adults over 18 only.",
            "Contém álcool: só para maiores de 18 anos.")
 
@@ -66,7 +74,8 @@ def mapa(nombre):
 class Pebre:
     def __init__(self, catalogo=None, motor=None, opiniones=None):
         self.catalogo = catalogo or _catalogo.cargar()
-        self.motor = motor or Motor({f.id: f.platos for f in self.catalogo.familias.values()})
+        self.motor = motor or Motor({f.id: f.platos for f in self.catalogo.familias.values()},
+                                    [f.id for f in self.catalogo.familias.values() if f.por_dentro])
         if set(self.motor.clases) != set(self.catalogo.por_foto):
             distintos = sorted(set(self.motor.clases) ^ set(self.catalogo.por_foto))
             raise _catalogo.CatalogoInvalido(f"El modelo y el catálogo no tienen los mismos platos: {', '.join(distintos)}")
@@ -96,7 +105,11 @@ class Pebre:
             "zona": c.zonas[p.zona][idioma], "donde": c.lugares[p.lugar][idioma], "mapa": mapa(p.nombre),
             "aviso_alcohol": MAYORES[i] if p.categoria == "bebidas" and "alcohol" in p.contiene else "",
             "aviso": AVISO[i],
+            "variantes": self._resumen(v for v in c.variantes(clave) if v != clave),
         }
+
+    def _resumen(self, claves):
+        return [{"id": p.id, "nombre": p.nombre, "emoji": p.emoji} for p in map(self._plato, claves)]
 
     def buscar(self, consulta="", evitar=(), idioma="es"):
         _i(idioma)
@@ -126,7 +139,7 @@ class Pebre:
         defectos = [] if r.estado == "segura" else problemas(imagen)
         consejos = [CONSEJOS[d][i] for d in defectos]
         salida = {"estado": r.estado, "version": self.motor.version, "plato": None, "familia": None, "candidatos": [],
-                  "ojo_con": [], "consejos": consejos, "ajena": round(r.ajena, 4)}
+                  "opciones": [], "ojo_con": [], "aviso_ojo": "", "consejos": consejos, "ajena": round(r.ajena, 4)}
         if r.estado == "ajena":  # si no la conoce, no sugiere ningún plato
             n = len(self.motor.clases)
             return salida | {
@@ -141,15 +154,18 @@ class Pebre:
             {"id": c, "nombre": self._plato(c).nombre, "emoji": self._plato(c).emoji, "probabilidad": round(q, 4)}
             for c, q in candidatos], "parecida": r.vecino}
         if r.estado == "segura":
-            return salida | {"titulo": f"{p.emoji} {p.nombre}",
-                             "mensaje": (p.frases[int(1e6 * candidatos[0][1]) % len(p.frases)], "That's what I see!", "É isso que eu vejo!")[i]}
-        # Si puede ser más de un plato, se avisa de los ingredientes de todos los que son posibles.
-        if r.estado == "familia":
+            salida |= {"titulo": f"{p.emoji} {p.nombre}",
+                       "mensaje": (p.frases[int(1e6 * candidatos[0][1]) % len(p.frases)], "That's what I see!", "É isso que eu vejo!")[i]}
+            posibles = [p.id]
+        elif r.estado == "familia":
             f = self.catalogo.familias[r.familia]
             posibles = f.platos
             salida |= {"familia": {"id": f.id, "nombre": f.nombre[idioma]}, "consejos": [*consejos, f.pista[idioma]],
                        "titulo": f"{f.emoji} {f.nombre[idioma]}",
-                       "mensaje": (f"De eso estoy seguro, pero no del tipo. Me inclino por {p.nombre.lower()}.",
+                       "mensaje": (f"De eso estoy seguro, pero no se ve el relleno. Por fuera parece {p.nombre.lower()}.",
+                                   f"I'm sure about that, but I can't see the filling. From the outside it looks like {p.nombre}.",
+                                   f"Disso tenho certeza, mas não dá para ver o recheio. Por fora parece {p.nombre}.")[i] if r.tapado else
+                                  (f"De eso estoy seguro, pero no del tipo. Me inclino por {p.nombre.lower()}.",
                                    f"I'm sure about that, but not about the exact type. My best guess is {p.nombre}.",
                                    f"Disso tenho certeza, mas não do tipo. Meu palpite é {p.nombre}.")[i]}
         else:
@@ -158,8 +174,17 @@ class Pebre:
                        "mensaje": (f"Diría que es {p.nombre.lower()}, pero no estoy seguro. Tómalo con pinzas.",
                                    f"It could be {p.nombre}, but I'm not sure. Take it with a grain of salt.",
                                    f"Eu diria que é {p.nombre}, mas não tenho certeza.")[i]}
-        todos = frozenset().union(*(self._plato(c).ingredientes for c in posibles))
-        return salida | {"ojo_con": self._ingredientes(todos - p.ingredientes, idioma)}
+        # Lo que podría ser: cada plato posible con sus variantes, partiendo por el sugerido.
+        opciones = list(dict.fromkeys([p.id, *(v for c in posibles for v in (c, *self.catalogo.variantes(c)))]))
+        salida["opciones"] = self._resumen(opciones) if len(opciones) > 1 else []
+        # Se avisa de los ingredientes de todas si hay dudas, o si el relleno cambia de un local a otro.
+        por_dentro = any(p.id in f.platos for f in self.catalogo.familias.values() if f.por_dentro)
+        if r.estado != "segura" or por_dentro:
+            todos = frozenset().union(*(self._plato(c).ingredientes for c in opciones))
+            salida["ojo_con"] = self._ingredientes(todos - (set(p.contiene) if por_dentro else p.ingredientes), idioma)
+        if salida["ojo_con"]:
+            salida["aviso_ojo"] = OJO["relleno" if por_dentro else "duda"][i] + ", ".join(x["nombre"] for x in salida["ojo_con"]) + "."
+        return salida
 
     # ---------- aprender ----------
     def opinar(self, estado, sugerido, correcto):

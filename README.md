@@ -4,20 +4,20 @@ Guía de comida chilena para turistas, hecha con **Streamlit** y **ONNX Runtime*
 una foto, o se busca por nombre, y la app dice qué plato es, cuántas calorías tiene, qué suele llevar,
 de qué zona es y dónde buscarlo. Está en español, inglés y portugués.
 
-Reconoce **100 comidas y tragos por foto** y conoce **67 más por nombre**, de los que no se
+Reconoce **101 comidas y tragos por foto** y conoce **92 más por nombre**, de los que no se
 encontraron suficientes fotos confiables para entrenar. Si la foto no es de ninguno, lo dice en vez
 de inventar un plato.
 
 | Sección | Por foto | Solo por nombre |
 |---|---|---|
-| 🍲 Guisos y cazuelas | Ajiaco, Carbonada, Cazuela, Charquicán, Cochayuyo, Guatitas, Lentejas, Pantrucas, Pastel de choclo, Pastel de papas, Pollo arvejado, Porotos con riendas, Porotos granados, Tomaticán, Valdiviano | Calapurca, Papas con mote, Estofado de San Juan, Chairo, Patasca, Picante de conejo, Picante de guatitas y patitas, Guiso de quínoa, Locro de zapallo, Korri de yuyo, Porotos con mazamorra, Cazuela nogada, Cazuela de cordero con luche |
-| 🥩 Carnes y parrilla | Anticuchos, Arrollado huaso, Asado, Bistec a lo pobre, Cordero al palo, Costillar de cerdo, Pernil, Plateada, Prietas, Zapallitos rellenos | Lengua nogada, Niños envueltos, Asado de llamo, Chunchules, Longaniza de Chillán, Malaya, Charqui, Chicharrones, Ciervo o jabalí al estilo del sur |
-| 🐟 Del mar | Caldillo de congrio, Camarones al pil pil, Cancato, Centolla, Ceviche, Choritos, Curanto, Erizos, Locos con mayo, Machas a la parmesana, Mariscal, Paila marina, Pastel de jaiba, Pescado frito | Piure, Picorocos, Almejas a la parmesana o al matico, Ostras chilenas, Ostiones a la parmesana, Chupe de locos, Empanada de mariscos, Salmón a la mantequilla, Pescado a la margarita, Pulmay, Tunu ahi, Umu rapanui, Ceviche rapanui |
-| 🥪 Completos y sánguches | As, Barros Jarpa, Barros Luco, Chacarero, Choripán, Churrasco (otras combinaciones), Churrasco a lo pobre, Churrasco italiano, Completo dinámico, Completo italiano, Completo tradicional, Lomito, Sánguche de mechada | Sánguche de potito, Ave palta, Ave pimentón, Aliado, Sánguche de pescado frito, Pan con palta |
+| 🍲 Guisos y cazuelas | Ajiaco, Carbonada, Cazuela, Charquicán, Cochayuyo, Guatitas, Lentejas, Pantrucas, Pastel de choclo, Pastel de papas, Pollo arvejado, Porotos con riendas, Porotos granados, Tomaticán, Valdiviano | Calapurca, Papas con mote, Estofado de San Juan, Chairo, Patasca, Picante de conejo, Picante de guatitas y patitas, Guiso de quínoa, Locro de zapallo, Korri de yuyo, Porotos con mazamorra, Cazuela nogada, Cazuela de cordero con luche, Cazuela de vacuno, Cazuela de ave, Cazuela de pava con chuchoca, Chupe de guatitas, Charquicán de cochayuyo |
+| 🥩 Carnes y parrilla | Anticuchos, Arrollado huaso, Asado, Bistec a lo pobre, Cordero al palo, Costillar de cerdo, Pernil, Plateada, Prietas, Zapallitos rellenos | Lengua nogada, Niños envueltos, Asado de llamo, Chunchules, Longaniza de Chillán, Malaya, Charqui, Chicharrones, Ciervo o jabalí al estilo del sur, Pollo a lo pobre |
+| 🐟 Del mar | Caldillo de congrio, Camarones al pil pil, Cancato, Centolla, Ceviche, Choritos, Curanto, Empanada de mariscos, Erizos, Locos con mayo, Machas a la parmesana, Mariscal, Paila marina, Pastel de jaiba, Pescado frito | Piure, Picorocos, Almejas a la parmesana o al matico, Ostras chilenas, Ostiones a la parmesana, Chupe de locos, Salmón a la mantequilla, Pescado a la margarita, Pulmay, Tunu ahi, Umu rapanui, Ceviche rapanui, Empanada de loco, Empanada de macha, Empanada de camarón queso, Empanada de jaiba, Ceviche de salmón, Ceviche mixto, Ceviche de cochayuyo, Chupe de jaiba, Chupe de centolla, Chupe de mariscos, Salmón a lo pobre |
+| 🥪 Completos y sánguches | As, Barros Jarpa, Barros Luco, Chacarero, Choripán, Churrasco (otras combinaciones), Churrasco a lo pobre, Churrasco italiano, Completo dinámico, Completo italiano, Completo tradicional, Lomito, Sánguche de mechada | Sánguche de potito, Ave palta, Ave pimentón, Aliado, Sánguche de pescado frito, Pan con palta, Lomito italiano, Lomito completo |
 | 🍟 Para compartir y entradas | Chorrillana, Crudos, Digüeñes, Ensalada chilena, Palta reina, Papas rellenas, Pebre, Pichanga, Salpicón | Chancho en piedra, Salchipapas, Ensalada de apio con palta, Queso de cabeza, Queso de cabra, Merkén |
-| 🥟 Empanadas, panes y masas | Catuto, Chapalele, Dobladitas, Empanada, Empanada de queso, Hallulla, Humitas, Marraqueta, Milcao, Pan amasado, Sopaipilla, Tortilla de rescoldo | Chochoca, Churrascas, Pan de huevo, Sopaipilla sureña |
-| 🍰 Dulces y postres | Alfajores, Arroz con leche, Berlín, Brazo de reina, Calzones rotos, Chilenitos, Chumbeque, Cuchuflís, Empolvados, Kuchen, Leche asada, Leche nevada, Mote con huesillo, Pan de pascua, Panqueques con manjar, Picarones, Pie de limón, Sémola con leche, Sopaipillas pasadas, Torta de mil hojas, Torta tres leches | Po'e, Torta curicana, Torta panqueque naranja, Lúcuma manjar, Príncipes y dulces de La Ligua, Murta con membrillo, Calafate |
-| 🍹 Tragos y bebidas | Borgoña, Cola de mono, Melón con vino, Pisco sour, Terremoto, Vino navegado | Piscola, Chicha, Pipeño, Jote, Fan schop, Licor de oro, Muday, Ulpo y harina tostada, Mate |
+| 🥟 Empanadas, panes y masas | Catuto, Chapalele, Dobladitas, Empanada de pino, Empanada de queso, Hallulla, Humitas, Marraqueta, Milcao, Pan amasado, Sopaipilla, Tortilla de rescoldo | Chochoca, Churrascas, Pan de huevo, Sopaipilla sureña, Empanada napolitana, Empanada de champiñón y queso |
+| 🍰 Dulces y postres | Alfajores, Arroz con leche, Berlín, Brazo de reina, Calzones rotos, Chilenitos, Chumbeque, Cuchuflís, Empolvados, Kuchen, Leche asada, Leche nevada, Mote con huesillo, Pan de pascua, Panqueques con manjar, Picarones, Pie de limón, Sopaipillas pasadas, Sémola con leche, Torta de mil hojas, Torta tres leches | Po'e, Torta curicana, Torta panqueque naranja, Lúcuma manjar, Príncipes y dulces de La Ligua, Murta con membrillo, Calafate, Kuchen de nuez, Kuchen de manzana, Kuchen de frambuesa, Kuchen de quesillo |
+| 🍹 Tragos y bebidas | Borgoña, Cola de mono, Melón con vino, Pisco sour, Terremoto, Vino navegado | Piscola, Chicha, Pipeño, Jote, Fan schop, Licor de oro, Muday, Ulpo y harina tostada, Mate, Mango sour |
 
 Nació como proyecto del curso *Machine Learning 2026* (INACAP), con una MobileNetV2 y 8 platos.
 Notebooks y dataset original: https://github.com/gustavoespi27/comida-chilena-cnn
@@ -27,7 +27,7 @@ Notebooks y dataset original: https://github.com/gustavoespi27/comida-chilena-cn
 1. **SigLIP 2** (`google/siglip2-base-patch16-224`, Google, licencia Apache 2.0) resume la foto en
    768 números. No se reentrena; sus pesos van comprimidos a 8 bits (coseno 0,9997 con el original).
    La mira dos veces, entera y de cerca, y promedia las dos opiniones.
-2. Un **clasificador lineal propio** reparte el 100 % entre los 100 platos y una clase más, *ajena*,
+2. Un **clasificador lineal propio** reparte el 100 % entre los 101 platos y una clase más, *ajena*,
    entrenada con otras comidas (pizza, sushi, hamburguesas...) y cosas que no son comida.
 
 | Condición | Veredicto |
@@ -46,7 +46,21 @@ los platos reales, y equivocarse de plato al responder "seguro" en 1 % de las fo
 Hay platos que en una foto casi no se distinguen. Si la app no está segura del tipo, responde con la
 familia: completos, sánguches, sopaipillas (secas y pasadas), panes (hallulla, amasado, tortilla de
 rescoldo), sopas (ajiaco, carbonada, valdiviano), sopas marinas (caldillo, mariscal, paila marina),
-dulces con manjar (alfajores, chilenitos, empolvados) y postres de leche (leche asada, sémola).
+dulces con manjar (alfajores, chilenitos, empolvados), postres de leche (leche asada, sémola) y empanadas.
+
+### Empanadas y otras variantes
+
+Por fuera, una empanada de pino, una de queso y una de mariscos pueden ser idénticas. Un segundo clasificador,
+chico, revisa si en la foto **se ve el relleno**. Si no se ve, la app responde "una empanada", pide abrirla y
+no asegura qué lleva. En fotos que no vio al entrenar reconoció el 99 % de 117 empanadas abiertas y el 95 % de
+152 cerradas (su límite se eligió con esas mismas fotos, así que en la práctica puede ser algo menos).
+
+Con cualquier empanada, además, avisa lo que podría llevar según el local (mariscos, lácteos, carne) y deja
+**elegir el relleno** para ver su ficha: pino, queso, mariscos, loco, macha, camarón queso, jaiba, napolitana o
+champiñón. Por foto solo distingue pino, queso y mariscos: no sabe si el marisco es loco, macha o jaiba.
+
+Lo mismo sirve para otras variantes que la foto no aclara: cazuela de ave o de vacuno, kuchen de nuez o de
+manzana, ceviche de pescado o mixto. En el catálogo, cada una indica su plato base en `variante_de`.
 
 ### Datos para el turista
 
@@ -75,26 +89,26 @@ porque el nombre con que aparecen en la web no es confiable.
 
 ## Resultados
 
-Se entrenó con 5.558 fotos de platos y 2.757 fotos ajenas. En cada prueba se apartó cerca del 20 % de
-las fotos de platos (unas 1.115) y unas 800 ajenas. Las fotos casi iguales o de la misma página web
+Se entrenó con 5.731 fotos de platos y 2.757 fotos ajenas. En cada prueba se apartó cerca del 20 % de
+las fotos de platos (unas 1.146) y unas 800 ajenas. Las fotos casi iguales o de la misma página web
 quedan siempre en el mismo lado. Se repitió con cinco divisiones distintas:
 
 | Medida | Promedio | Peor | Mejor |
 |---|---|---|---|
-| Acierta el plato exacto (100 opciones) | 94,2 % | 93,7 % | 94,8 % |
-| El plato está entre las 3 primeras opciones | 99,2 % | 98,9 % | 99,5 % |
-| Platos reales rechazados por error | 2,1 % | 3,1 % | 1,8 % |
-| Responde "seguro" y se equivoca de plato | 1,0 % | 1,2 % | 0,8 % |
-| Fotos ajenas rechazadas | 94,4 % | 90,5 % | 96,1 % |
-| Fotos ajenas aceptadas como seguras | 2,5 % | 5,1 % | 1,5 % |
-| **Platos de una familia:** acierta la familia | 99,3 % | 98,8 % | 100 % |
-| **Platos de una familia:** acierta el tipo exacto | 88,7 % | 86,9 % | 90,1 % |
-| **Platos de una familia:** "seguro" y equivocado | 1,2 % | 2,1 % | 0,6 % |
+| Acierta el plato exacto (101 opciones) | 93,4 % | 92,6 % | 94,1 % |
+| El plato está entre las 3 primeras opciones | 99,2 % | 98,9 % | 99,4 % |
+| Platos reales rechazados por error | 1,8 % | 2,4 % | 1,3 % |
+| Responde "seguro" y se equivoca de plato | 1,3 % | 1,4 % | 1,2 % |
+| Fotos ajenas rechazadas | 94,5 % | 90,2 % | 96,0 % |
+| Fotos ajenas aceptadas como seguras | 2,5 % | 5,3 % | 1,3 % |
+| **Platos de una familia:** acierta la familia | 99,2 % | 98,8 % | 99,5 % |
+| **Platos de una familia:** acierta el tipo exacto | 88,5 % | 87,5 % | 89,7 % |
+| **Platos de una familia:** "seguro" y equivocado | 2,3 % | 2,8 % | 1,8 % |
 
-Con 200 fotos de prueba deterioradas a propósito (una muestra algo más difícil que el promedio: 89 % sin
-deteriorar), acertó entre 86 % y 92 % con poca o mucha luz, giradas, de cerca o de lejos, 77 % muy
-comprimidas, 66 % desenfocadas y 59 % muy movidas. En las desenfocadas y movidas nunca respondió "seguro"
-y se equivocó: duda y explica qué tiene la foto.
+Con 200 fotos de prueba deterioradas a propósito (95 % de acierto sin deteriorar), acertó entre 86 % y 94 %
+con poca o mucha luz, giradas, de cerca o de lejos, 88 % muy comprimidas, 78 % desenfocadas y 69 % muy
+movidas. En las desenfocadas y movidas respondió "seguro" y se equivocó en 0,5 %: casi siempre duda y explica
+qué tiene la foto.
 
 El modelo publicado se reentrena con todas las fotos. Las fotos de ejemplo de la app son parte del
 entrenamiento: sirven de demostración, no de prueba.
@@ -143,9 +157,10 @@ los ejemplos son botones grandes y la carta se recorre por secciones.
 ## Limitaciones
 
 - Las fotos de entrenamiento y de prueba vienen de internet. Falta medirlo con fotos propias de celular.
-- Lo más difícil: el ajiaco (se confunde con otras sopas), el churrasco con otras combinaciones, la
-  hallulla, el completo dinámico, el valdiviano, la sémola con leche, la mechada y el salpicón.
-- El as tiene solo 20 fotos y el dinámico 25: son los que más ganarían con fotos nuevas.
+- Lo más difícil: el churrasco con otras combinaciones (acierta 48 %), el completo dinámico (64 %), el
+  valdiviano (71 %), el ajiaco (77 %), la empanada de mariscos (78 %) y la hallulla (80 %).
+- El as tiene solo 23 fotos y el dinámico 25: son los que más ganarían con fotos nuevas. Se buscaron más
+  del dinámico en la web y no apareció ninguna clara.
 - Algunas comidas extranjeras casi iguales pasan como del menú: un panettone como pan de pascua, unos
   tamales como humitas o una crème brûlée como leche asada.
 - Los datos de turismo son conocimiento general: falta que los revise alguien de cocina o nutrición.

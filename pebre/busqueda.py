@@ -147,4 +147,6 @@ class Buscador:
                 puntajes[c] = (all(puntos), sum(puntos) + 5 * (entera == nombre))
         # Si algún plato calza con todas las palabras, se dejan fuera los que calzan a medias.
         completos = {c for c, (todas, _) in puntajes.items() if todas}
-        return sorted(completos or puntajes, key=lambda c: (-puntajes[c][1], len(self.catalogo.platos[c].nombre)))
+        # En un empate va primero el plato base, después sus variantes ("empanada" -> la de pino). El id lo deja siempre igual.
+        platos = self.catalogo.platos
+        return sorted(completos or puntajes, key=lambda c: (-puntajes[c][1], bool(platos[c].variante_de), len(platos[c].nombre), c))
