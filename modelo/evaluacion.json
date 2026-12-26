@@ -1,0 +1,31 @@
+{
+  "motor": "SigLIP 2 base patch16-224 (Google, Apache 2.0), pesos a 8 bits",
+  "fotos_platos": 5558,
+  "fotos_ajenas": 2757,
+  "umbrales": {
+    "ajena": 0.05526018902860381,
+    "segura": 0.69,
+    "segura_tipo": 0.85
+  },
+  "prueba": {
+    "platos": 1114,
+    "accuracy": 0.9372,
+    "top3": 0.9928,
+    "f1_macro": 0.919,
+    "platos_segura": 0.8241,
+    "platos_familia": 0.0763,
+    "platos_dudosa": 0.0682,
+    "platos_rechazados": 0.0314,
+    "segura_y_equivocada": 0.0117,
+    "ajenas": 792,
+    "ajenas_rechazadas": 0.9053,
+    "ajenas_dudosa": 0.0442,
+    "ajenas_segura": 0.0505,
+    "tipos": 327,
+    "tipos_accuracy": 0.8685,
+    "tipos_familia_correcta": 0.9939,
+    "tipos_segura": 0.6667,
+    "tipos_segura_y_equivocada": 0.0214,
+    "tipos_respuesta_familia": 0.2569
+  }
+}

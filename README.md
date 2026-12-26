@@ -1,9 +1,23 @@
 # Pebre, catador de comida chilena
 
-Aplicación web con **Streamlit** y **ONNX Runtime** que reconoce fotos de **41 comidas y tragos
-típicos chilenos**. Si la foto no es de ninguno, lo dice en vez de inventar un plato.
+Guía de comida chilena para turistas, hecha con **Streamlit** y **ONNX Runtime**. Se sube o se saca
+una foto, o se busca por nombre, y la app dice qué plato es, cuántas calorías tiene, qué suele llevar,
+de qué zona es y dónde buscarlo. Está en español, inglés y portugués.
 
-Platos: alfajores, anticuchos, arrollado huaso, as, barros jarpa, barros luco, caldillo de congrio, calzones rotos, carbonada, cazuela, ceviche, chacarero, charquicán, choripán, chorrillana, churrasco (otras combinaciones), churrasco a lo pobre, churrasco italiano, completo dinámico, completo italiano, completo tradicional, curanto, empanada, empanada de queso, humitas, kuchen, leche asada, lomito, machas a la parmesana, milcao, mote con huesillo, paila marina, pastel de choclo, pastel de jaiba, pebre, pisco sour, porotos con riendas, porotos granados, sopaipilla, terremoto, tomaticán.
+Reconoce **100 comidas y tragos por foto** y conoce **67 más por nombre**, de los que no se
+encontraron suficientes fotos confiables para entrenar. Si la foto no es de ninguno, lo dice en vez
+de inventar un plato.
+
+| Sección | Por foto | Solo por nombre |
+|---|---|---|
+| 🍲 Guisos y cazuelas | Ajiaco, Carbonada, Cazuela, Charquicán, Cochayuyo, Guatitas, Lentejas, Pantrucas, Pastel de choclo, Pastel de papas, Pollo arvejado, Porotos con riendas, Porotos granados, Tomaticán, Valdiviano | Calapurca, Papas con mote, Estofado de San Juan, Chairo, Patasca, Picante de conejo, Picante de guatitas y patitas, Guiso de quínoa, Locro de zapallo, Korri de yuyo, Porotos con mazamorra, Cazuela nogada, Cazuela de cordero con luche |
+| 🥩 Carnes y parrilla | Anticuchos, Arrollado huaso, Asado, Bistec a lo pobre, Cordero al palo, Costillar de cerdo, Pernil, Plateada, Prietas, Zapallitos rellenos | Lengua nogada, Niños envueltos, Asado de llamo, Chunchules, Longaniza de Chillán, Malaya, Charqui, Chicharrones, Ciervo o jabalí al estilo del sur |
+| 🐟 Del mar | Caldillo de congrio, Camarones al pil pil, Cancato, Centolla, Ceviche, Choritos, Curanto, Erizos, Locos con mayo, Machas a la parmesana, Mariscal, Paila marina, Pastel de jaiba, Pescado frito | Piure, Picorocos, Almejas a la parmesana o al matico, Ostras chilenas, Ostiones a la parmesana, Chupe de locos, Empanada de mariscos, Salmón a la mantequilla, Pescado a la margarita, Pulmay, Tunu ahi, Umu rapanui, Ceviche rapanui |
+| 🥪 Completos y sánguches | As, Barros Jarpa, Barros Luco, Chacarero, Choripán, Churrasco (otras combinaciones), Churrasco a lo pobre, Churrasco italiano, Completo dinámico, Completo italiano, Completo tradicional, Lomito, Sánguche de mechada | Sánguche de potito, Ave palta, Ave pimentón, Aliado, Sánguche de pescado frito, Pan con palta |
+| 🍟 Para compartir y entradas | Chorrillana, Crudos, Digüeñes, Ensalada chilena, Palta reina, Papas rellenas, Pebre, Pichanga, Salpicón | Chancho en piedra, Salchipapas, Ensalada de apio con palta, Queso de cabeza, Queso de cabra, Merkén |
+| 🥟 Empanadas, panes y masas | Catuto, Chapalele, Dobladitas, Empanada, Empanada de queso, Hallulla, Humitas, Marraqueta, Milcao, Pan amasado, Sopaipilla, Tortilla de rescoldo | Chochoca, Churrascas, Pan de huevo, Sopaipilla sureña |
+| 🍰 Dulces y postres | Alfajores, Arroz con leche, Berlín, Brazo de reina, Calzones rotos, Chilenitos, Chumbeque, Cuchuflís, Empolvados, Kuchen, Leche asada, Leche nevada, Mote con huesillo, Pan de pascua, Panqueques con manjar, Picarones, Pie de limón, Sémola con leche, Sopaipillas pasadas, Torta de mil hojas, Torta tres leches | Po'e, Torta curicana, Torta panqueque naranja, Lúcuma manjar, Príncipes y dulces de La Ligua, Murta con membrillo, Calafate |
+| 🍹 Tragos y bebidas | Borgoña, Cola de mono, Melón con vino, Pisco sour, Terremoto, Vino navegado | Piscola, Chicha, Pipeño, Jote, Fan schop, Licor de oro, Muday, Ulpo y harina tostada, Mate |
 
 Nació como proyecto del curso *Machine Learning 2026* (INACAP), con una MobileNetV2 y 8 platos.
 Notebooks y dataset original: https://github.com/gustavoespi27/comida-chilena-cnn
@@ -12,19 +26,34 @@ Notebooks y dataset original: https://github.com/gustavoespi27/comida-chilena-cn
 
 1. **SigLIP 2** (`google/siglip2-base-patch16-224`, Google, licencia Apache 2.0) resume la foto en
    768 números. No se reentrena; sus pesos van comprimidos a 8 bits (coseno 0,9997 con el original).
-2. Un **clasificador lineal propio** reparte el 100 % entre los 41 platos y una clase más, *ajena*,
+   La mira dos veces, entera y de cerca, y promedia las dos opiniones.
+2. Un **clasificador lineal propio** reparte el 100 % entre los 100 platos y una clase más, *ajena*,
    entrenada con otras comidas (pizza, sushi, hamburguesas...) y cosas que no son comida.
 
 | Condición | Veredicto |
 |---|---|
 | P(ajena) llega a su umbral | no es del menú (no sugiere ningún plato) |
 | el plato favorito pasa el umbral "segura" | seguro |
-| es un completo/as o un sánguche, pero no está claro el tipo | dice la familia y hacia cuál se inclina |
+| es de una familia de platos parecidos, pero no está claro cuál | dice la familia y hacia cuál se inclina |
 | lo demás | dudoso, con las 3 opciones más probables |
 
-Los umbrales están en `evaluacion.json` y salen de validación cruzada: rechazar como máximo 2 % de
+Los umbrales están en `modelo/evaluacion.json` y salen de validación cruzada: rechazar como máximo 2 % de
 los platos reales, y equivocarse de plato al responder "seguro" en 1 % de las fotos como máximo
-(2 % en completos y sánguches, que tienen su propio umbral).
+(2 % en los platos de una familia, que tienen su propio umbral).
+
+### Familias de platos parecidos
+
+Hay platos que en una foto casi no se distinguen. Si la app no está segura del tipo, responde con la
+familia: completos, sánguches, sopaipillas (secas y pasadas), panes (hallulla, amasado, tortilla de
+rescoldo), sopas (ajiaco, carbonada, valdiviano), sopas marinas (caldillo, mariscal, paila marina),
+dulces con manjar (alfajores, chilenitos, empolvados) y postres de leche (leche asada, sémola).
+
+### Datos para el turista
+
+Están en `pebre/datos/catalogo.json`. Las calorías son **rangos estimados** para una porción habitual, no mediciones,
+y los ingredientes son los de la receta tradicional: con alergias hay que preguntar en el local.
+Lo que un plato lleva según la versión va aparte ("a veces lleva") y también cuenta al buscar "sin gluten". "Dónde
+buscarlo" indica la zona, el tipo de local y un enlace a Google Maps; no recomienda locales específicos.
 
 ### Cómo se separan los sánguches
 
@@ -46,35 +75,41 @@ porque el nombre con que aparecen en la web no es confiable.
 
 ## Resultados
 
-Se entrenó con 3.072 fotos de platos y 1.966 fotos ajenas. En cada prueba se apartó cerca del 20 %
-de las fotos de platos (615) y 602 ajenas. Las fotos casi iguales o de la misma página web quedan
-siempre en el mismo lado. Se repitió con cinco divisiones distintas:
+Se entrenó con 5.558 fotos de platos y 2.757 fotos ajenas. En cada prueba se apartó cerca del 20 % de
+las fotos de platos (unas 1.115) y unas 800 ajenas. Las fotos casi iguales o de la misma página web
+quedan siempre en el mismo lado. Se repitió con cinco divisiones distintas:
 
 | Medida | Promedio | Peor | Mejor |
 |---|---|---|---|
-| Acierta el plato exacto (41 opciones) | 95,2 % | 93,7 % | 96,3 % |
-| El plato está entre las 3 primeras opciones | 99,7 % | 99,4 % | 100 % |
-| Platos reales rechazados por error | 1,8 % | 2,3 % | 1,3 % |
-| Responde "seguro" y se equivoca de plato | 1,1 % | 1,5 % | 0,5 % |
-| Fotos ajenas rechazadas | 96,1 % | 95,2 % | 97,0 % |
-| Fotos ajenas aceptadas como seguras | 2,6 % | 3,2 % | 1,7 % |
-| **Completos y sánguches:** distingue uno del otro | 100 % | 100 % | 100 % |
-| **Completos y sánguches:** acierta el tipo exacto | 90,1 % | 87,3 % | 92,5 % |
-| **Completos y sánguches:** "seguro" y equivocado | 1,6 % | 3,4 % | 0 % |
+| Acierta el plato exacto (100 opciones) | 94,2 % | 93,7 % | 94,8 % |
+| El plato está entre las 3 primeras opciones | 99,2 % | 98,9 % | 99,5 % |
+| Platos reales rechazados por error | 2,1 % | 3,1 % | 1,8 % |
+| Responde "seguro" y se equivoca de plato | 1,0 % | 1,2 % | 0,8 % |
+| Fotos ajenas rechazadas | 94,4 % | 90,5 % | 96,1 % |
+| Fotos ajenas aceptadas como seguras | 2,5 % | 5,1 % | 1,5 % |
+| **Platos de una familia:** acierta la familia | 99,3 % | 98,8 % | 100 % |
+| **Platos de una familia:** acierta el tipo exacto | 88,7 % | 86,9 % | 90,1 % |
+| **Platos de una familia:** "seguro" y equivocado | 1,2 % | 2,1 % | 0,6 % |
 
-Con 130 fotos de prueba deterioradas a propósito, el acierto fue 93,1 % sin deteriorar, entre 85 % y
-95 % con poca luz, giradas, de cerca, de lejos o muy comprimidas, y 79 % con fotos movidas. El modelo
-publicado se reentrena con todas las fotos.
+Con 200 fotos de prueba deterioradas a propósito (una muestra algo más difícil que el promedio: 89 % sin
+deteriorar), acertó entre 86 % y 92 % con poca o mucha luz, giradas, de cerca o de lejos, 77 % muy
+comprimidas, 66 % desenfocadas y 59 % muy movidas. En las desenfocadas y movidas nunca respondió "seguro"
+y se equivocó: duda y explica qué tiene la foto.
+
+El modelo publicado se reentrena con todas las fotos. Las fotos de ejemplo de la app son parte del
+entrenamiento: sirven de demostración, no de prueba.
 
 ## Archivos
 
-- `app.py`: interfaz. `platos.py`: textos de cada plato.
-- `clasificador.py`: inferencia (no depende de Streamlit).
-- `motor_siglip2.onnx`: SigLIP 2 comprimido (103 MB). No cambia al agregar platos.
-- `clasificador_platos.npz`: pesos del clasificador y características de las fotos de entrenamiento.
-- `class_names.json`, `evaluacion.json`: platos en orden, umbrales y resultados.
+- `app.py`: pantalla de Streamlit. `api.py`: la misma funcionalidad como API HTTP, para una app de celular.
+- `pebre/`: toda la lógica, sin pantalla ni red. `pebre/datos/catalogo.json`: textos y datos de cada plato.
+- `modelo/motor_siglip2.onnx`: SigLIP 2 comprimido (103 MB). No cambia al agregar platos.
+- `modelo/clasificador_platos.npz`: pesos del clasificador y características de las fotos de entrenamiento.
+- `modelo/class_names.json`, `modelo/evaluacion.json`: platos en orden, umbrales y resultados.
 - `miniaturas/`, `ejemplos/`: fotos del dataset original de 8 platos. Las fotos de los platos
   nuevos no se publican: vienen de la web y se usaron solo para entrenar, con fines académicos.
+- `datos/`: se crea sola y guarda las opiniones ("¿Acerté?"), sin fotos ni datos personales. En Streamlit Cloud
+  se borra cada vez que la app se reinicia.
 
 ## Ejecutar localmente
 
@@ -82,6 +117,8 @@ publicado se reentrena con todas las fotos.
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+La API: `pip install -r requirements-api.txt` y `uvicorn api:app`; se prueba en http://127.0.0.1:8000/docs.
 
 ## Probar desde el celular en la misma red wifi
 
@@ -101,13 +138,14 @@ En https://share.streamlit.io: entrar con GitHub → *Create app* → repositori
 dirección `https://….streamlit.app` con HTTPS, que funciona en el celular con cámara.
 
 La app está pensada para celular: en pantallas angostas el veredicto va antes que la foto,
-los ejemplos son botones grandes y la galería de platos queda en dos columnas.
+los ejemplos son botones grandes y la carta se recorre por secciones.
 
 ## Limitaciones
 
 - Las fotos de entrenamiento y de prueba vienen de internet. Falta medirlo con fotos propias de celular.
-- Lo más difícil: el completo dinámico (el chucrut suele quedar tapado y lo confunde con el italiano),
-  el lomito con el churrasco (cerdo o vacuno) y el churrasco con otras combinaciones.
+- Lo más difícil: el ajiaco (se confunde con otras sopas), el churrasco con otras combinaciones, la
+  hallulla, el completo dinámico, el valdiviano, la sémola con leche, la mechada y el salpicón.
 - El as tiene solo 20 fotos y el dinámico 25: son los que más ganarían con fotos nuevas.
-- Algunas comidas ajenas casi iguales pasan como del menú: una crème brûlée como leche asada o un
-  lomo saltado como chorrillana.
+- Algunas comidas extranjeras casi iguales pasan como del menú: un panettone como pan de pascua, unos
+  tamales como humitas o una crème brûlée como leche asada.
+- Los datos de turismo son conocimiento general: falta que los revise alguien de cocina o nutrición.
